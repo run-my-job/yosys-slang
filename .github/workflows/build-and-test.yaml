@@ -2,7 +2,7 @@ name: Build and test
 on: [push, pull_request]
 jobs:
   define-matrix:
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     outputs:
       all_versions: ${{ steps.final.outputs.all_versions }}
       filtered_versions: ${{ steps.final.outputs.filtered_versions }}
@@ -39,7 +39,7 @@ jobs:
             echo "filtered_versions=[\"$first\",\"$last\"]"
           } >> "$GITHUB_OUTPUT"
   build:
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     needs: [define-matrix]
     strategy:
       fail-fast: false
@@ -112,11 +112,12 @@ jobs:
         run: |
           ccache -s
   test-croc-boot:
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     needs: [build, define-matrix]
     strategy:
       matrix:
-        yosys_version: ${{ fromJSON(needs.define-matrix.outputs.filtered_versions) }}
+        yosys_version: ${{ 
+          fromJSON(needs.define-matrix.outputs.filtered_versions) }}
       fail-fast: false
     env:
       # bender -d . script flist-plus --relative-path > croc.f
@@ -143,8 +144,7 @@ jobs:
           name: build-${{ matrix.yosys_version }}.tar
       - name: Unpack build
         shell: bash
-        run:
-          tar -xvf build.tar
+        run: tar -xvf build.tar
       - name: Install Yosys
         shell: bash
         run: |
@@ -175,11 +175,12 @@ jobs:
         run: |
           tests/croc_boot/run.sh
   test-compat:
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     needs: [build, define-matrix]
     strategy:
       matrix:
-        yosys_version: ${{ fromJSON(needs.define-matrix.outputs.filtered_versions) }}
+        yosys_version: ${{ 
+          fromJSON(needs.define-matrix.outputs.filtered_versions) }}
         ip: [black-parrot, bsc-core_tile, cv32e40p, ibex, opentitan, rsd]
       fail-fast: false
     steps:
@@ -198,8 +199,7 @@ jobs:
           name: build-${{ matrix.yosys_version }}.tar
       - name: Unpack build
         shell: bash
-        run:
-          tar -xvf build.tar
+        run: tar -xvf build.tar
       - name: Install Yosys
         shell: bash
         run: |
